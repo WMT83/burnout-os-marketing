@@ -388,9 +388,6 @@ const TOKEN   = 'bafc10c06083e4a26fda70f135d6ecb27761537cb9d1714bda52c83f9657f9d
 const SB_URL = 'https://kvsirypfqtnymooxicti.supabase.co';
 const SB_KEY = 'sb_publishable_Azjgh5OVpFG2Z2oyQqt0Ig_E0tVk2W8';
 
-// The one non-accredited programme a delegate may pick. It carries no CPD.
-const OTHER_TITLE = 'BurnoutOS: Phase 1 Performance Reset';
-
 // Same rule the database uses: uppercase, strip everything that is not alphanumeric.
 const HPCSA_RE = /^(PSIN|PRC|PS|PR|MP|OT|DT|PT|MT|OP|SP|AR|CD|EC|RT)[0-9]{6,7}$/;
 function normReg(s) { return (s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
@@ -413,18 +410,11 @@ function fmtDate(iso) {
 }
 
 function isAccredited() {
-  const v = document.getElementById('activity').value;
-  return !!v && v !== 'other';
+  return !!document.getElementById('activity').value;
 }
 
 async function loadActivities() {
   const sel = document.getElementById('activity');
-  const other = document.createElement('optgroup');
-  other.label = 'Other programmes';
-  const oo = document.createElement('option');
-  oo.value = 'other';
-  oo.textContent = OTHER_TITLE;
-  other.appendChild(oo);
   try {
     const rows = await sbGet('cpd_activities?is_active=eq.true&select=id,title&order=title.asc');
     const frag = document.createDocumentFragment();
@@ -439,7 +429,6 @@ async function loadActivities() {
   } catch (e) {
     console.error('[eval] activities:', e);
   }
-  sel.appendChild(other);
 }
 
 async function loadSessions(activityId) {
@@ -480,9 +469,7 @@ function onActivity() {
 }
 
 // The HPCSA block and CPD badges belong only to an accredited activity attended
-// by a South African delegate. A non-accredited programme carries no CPD, so the
-// block stays hidden even for a South African delegate. The POPIA notice stays
-// tied to country, as before.
+// by a South African delegate. The POPIA notice stays tied to country.
 function syncCpdVisibility() {
   const isSA = document.getElementById('country').value === 'South Africa';
   const cpd = isSA && isAccredited();
@@ -653,7 +640,7 @@ async function handleSubmit() {
   const country   = document.getElementById('country').value;
   const isSA      = country === 'South Africa';
   const accredited = isAccredited();
-  const activity  = accredited ? (activityTitleById[document.getElementById('activity').value] || '') : OTHER_TITLE;
+  const activity  = activityTitleById[document.getElementById('activity').value] || '';
   const cpdSessionId = accredited ? (document.getElementById('session').value || undefined) : undefined;
   const cpd = isSA && accredited;
 
